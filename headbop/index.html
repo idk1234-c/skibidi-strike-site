@@ -53,7 +53,7 @@
   <div class="panel">
     <h2>Beat</h2>
     <div class="row" style="margin-top:0">
-      <button class="btn primary" id="songbtn">Add your phonk</button>
+      <button class="btn primary" id="builtinbtn">No signal (built-in)</button>
       <button class="btn" id="playbtn" disabled>Play</button>
       <button class="btn" id="savebtn">Save frame</button>
       <input type="file" id="songfile" accept="audio/*" style="display:none">
@@ -87,7 +87,7 @@
     <div class="row"><button class="btn" id="resetbtn">Reset all sliders</button></div>
   </div>
 
-  <div class="credit">Character: Titán Radioman by Count!Dow &nbsp;•&nbsp; built for TTVM Studios &nbsp;•&nbsp; everything runs in your browser, nothing is uploaded</div>
+  <div class="credit">Character: Titán Radioman by Count!Dow &nbsp;•&nbsp; Sound: "No signal" (bass boosted + slowed) by @oliwal214 on TikTok &nbsp;•&nbsp; built for TTVM Studios &nbsp;•&nbsp; everything runs in your browser, nothing is uploaded</div>
 </div>
 
 <script>
@@ -101,24 +101,29 @@ let audio = null, actx = null, analyser = null, playing = false;
 let lastOnset = -9, onsetCount = 0, intervals = [], shownBpm = 0;
 let freq = null, hist = [];
 
-function loadSong(file){
+function loadSong(file, src, label){
   if (audio) { audio.pause(); }
-  audio = new Audio(URL.createObjectURL(file));
+  audio = new Audio(src || URL.createObjectURL(file));
   audio.volume = $('s-vol').value/100;
   audio.addEventListener('ended', ()=>{ playing=false; $('playbtn').textContent='Play'; });
-  $('songname').textContent = file.name;
+  $('songname').textContent = label;
   $('playbtn').disabled = false;
 }
 $('songbtn').onclick = ()=> $('songfile').click();
 $('songfile').onchange = e => { if (e.target.files[0]) loadSong(e.target.files[0]); };
+$('builtinbtn').onclick = () => loadSong(null, 'phonk.m4a', 'No signal (bass boosted + slowed) \u2014 built-in');
 $('playbtn').onclick = async ()=>{
   if (!audio) return;
   if (!actx){
     actx = new (window.AudioContext||window.webkitAudioContext)();
-    const src = actx.createMediaElementSource(audio);
     analyser = actx.createAnalyser(); analyser.fftSize = 2048;
-    src.connect(analyser); analyser.connect(actx.destination);
+    analyser.connect(actx.destination);
     freq = new Uint8Array(analyser.frequencyBinCount);
+  }
+  if (!audio._hooked){
+    const src = actx.createMediaElementSource(audio);
+    src.connect(analyser);
+    audio._hooked = true;
   }
   if (actx.state === 'suspended') await actx.resume();
   if (playing){ audio.pause(); playing=false; $('playbtn').textContent='Play'; }
