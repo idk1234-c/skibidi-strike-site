@@ -131,7 +131,7 @@ let hAng=0,hVel=0, hDip=0,hDipV=0, aL=0,aLv=0, aR=0,aRv=0;
 let beatClock = 0, lastFrame = performance.now()/1000, beatIdx = 0;
 const sliders = ['s-bpm','s-hb','s-hbo','s-hs','s-gl','s-ar','s-bg','s-sh'];
 sliders.forEach(id => { $(id).oninput = ()=> {
-  $('v-'+id.slice(2)).textContent = $(id).value+'%'; }); });
+  $('v-'+id.slice(2)).textContent = $(id).value+'%'; }; });
 $('s-bpm').oninput = ()=> { $('v-bpm').textContent = $('s-bpm').value; };
 $('resetbtn').onclick = ()=> location.reload();
 
