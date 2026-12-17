@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>TTVM Headbop Lab — Titán Radioman</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background:#101116; color:#e8eaf0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; min-height:100%; }
+  .wrap { max-width:760px; margin:0 auto; padding:14px 12px 40px; }
+  h1 { font-size:22px; letter-spacing:.5px; }
+  .sub { color:#8b93a7; font-size:13px; margin-top:3px; }
+  .stagewrap { display:flex; justify-content:center; margin:10px 0 6px; }
+  #stagebox { position:relative; }
+  #stage { position:relative; width:664px; height:800px; transform-origin:top left; }
+  #stage img { position:absolute; image-rendering:auto; will-change:transform; pointer-events:none; user-select:none; -webkit-user-select:none; }
+  #halo { position:absolute; left:50%; top:38%; width:520px; height:520px; transform:translate(-50%,-50%);
+          background:radial-gradient(circle, rgba(60,170,255,.16) 0%, rgba(60,170,255,.05) 45%, transparent 70%);
+          border-radius:50%; pointer-events:none; }
+  .panel { background:#17181d; border:1px solid #262832; border-radius:14px; padding:14px; margin-top:12px; }
+  .panel h2 { font-size:14px; color:#9fd7ff; text-transform:uppercase; letter-spacing:1px; margin-bottom:10px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px 18px; }
+  @media (max-width:520px){ .grid { grid-template-columns:1fr; } }
+  .ctl label { display:flex; justify-content:space-between; font-size:12.5px; color:#aab2c5; margin-bottom:4px; }
+  .ctl label b { color:#e8eaf0; font-weight:600; }
+  input[type=range]{ width:100%; height:26px; accent-color:#35c8ff; background:transparent; }
+  select { background:#101116; color:#e8eaf0; border:1px solid #262832; border-radius:8px; padding:6px 8px; width:100%; font-size:13px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .btn { background:#1e2a36; color:#cfeaff; border:1px solid #2c4258; border-radius:10px; padding:9px 14px; font-size:14px; cursor:pointer; }
+  .btn:active { background:#27394b; }
+  .btn.primary { background:#123c55; border-color:#1f6d9c; }
+  #songname { font-size:12.5px; color:#8b93a7; margin-top:6px; word-break:break-all; }
+  #beatdot { display:inline-block; width:10px; height:10px; border-radius:50%; background:#233; margin-right:6px; vertical-align:middle; transition:none; }
+  .credit { text-align:center; color:#5d6474; font-size:11.5px; margin-top:18px; line-height:1.5; }
+  a { color:#5d8db3; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>TTVM Headbop Lab</h1>
+  <div class="sub">Titán Radioman — load a phonk, set the sliders, he bops to the beat.</div>
+
+  <div class="stagewrap"><div id="stagebox">
+    <div id="stage">
+      <div id="halo"></div>
+      <img id="body" src="body.png" style="left:0px;top:0px;width:664px;">
+      <img id="armL" src="armL.png" style="left:40px;top:148px;width:112px;">
+      <img id="armR" src="armR.png" style="left:326px;top:148px;width:336px;">
+      <img id="head" src="head.png" style="left:126px;top:0px;width:228px;">
+    </div>
+  </div></div>
+
+  <div class="panel">
+    <h2>Beat</h2>
+    <div class="row" style="margin-top:0">
+      <button class="btn primary" id="songbtn">Add your phonk</button>
+      <button class="btn" id="playbtn" disabled>Play</button>
+      <button class="btn" id="savebtn">Save frame</button>
+      <input type="file" id="songfile" accept="audio/*" style="display:none">
+    </div>
+    <div id="songname">no song loaded — metronome mode at the BPM below</div>
+    <div class="grid" style="margin-top:10px">
+      <div class="ctl"><label>BPM <b id="v-bpm">128</b></label><input type="range" id="s-bpm" min="60" max="200" value="128"></div>
+      <div class="ctl"><label>Volume <b id="v-vol">80%</b></label><input type="range" id="s-vol" min="0" max="100" value="80"></div>
+    </div>
+    <div style="font-size:12.5px;color:#8b93a7;margin-top:8px"><span id="beatdot"></span><span id="beatinfo">metronome — every beat hits</span></div>
+  </div>
+
+  <div class="panel">
+    <h2>Head</h2>
+    <div class="grid">
+      <div class="ctl"><label>Bop tilt <b id="v-hb">45%</b></label><input type="range" id="s-hb" min="0" max="100" value="45"></div>
+      <div class="ctl"><label>Bounce <b id="v-hbo">40%</b></label><input type="range" id="s-hbo" min="0" max="100" value="40"></div>
+      <div class="ctl"><label>Sway <b id="v-hs">30%</b></label><input type="range" id="s-hs" min="0" max="100" value="30"></div>
+      <div class="ctl"><label>Screen glow pulse <b id="v-gl">50%</b></label><input type="range" id="s-gl" min="0" max="100" value="50"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Arms &amp; body</h2>
+    <div class="grid">
+      <div class="ctl"><label>Arm swing <b id="v-ar">50%</b></label><input type="range" id="s-ar" min="0" max="100" value="50"></div>
+      <div class="ctl"><label>Arm timing</label><select id="s-art"><option value="1">every beat (alternate)</option><option value="2">every 2nd beat</option><option value="0.5">double time</option></select></div>
+      <div class="ctl"><label>Body groove <b id="v-bg">40%</b></label><input type="range" id="s-bg" min="0" max="100" value="40"></div>
+      <div class="ctl"><label>Shake <b id="v-sh">10%</b></label><input type="range" id="s-sh" min="0" max="100" value="10"></div>
+    </div>
+    <div class="row"><button class="btn" id="resetbtn">Reset all sliders</button></div>
+  </div>
+
+  <div class="credit">Character: Titán Radioman by Count!Dow &nbsp;•&nbsp; built for TTVM Studios &nbsp;•&nbsp; everything runs in your browser, nothing is uploaded</div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const stage = $('stage'), stagebox = $('stagebox');
+const bodyEl = $('body'), armL = $('armL'), armR = $('armR'), head = $('head'), halo = $('halo');
+const PIV = { head:[114,150], armL:[78,110], armR:[66,72], body:[332,756] };
+['head','armL','armR','body'].forEach(k => { const el = $(k); el.style.transformOrigin = PIV[k][0]+'px '+PIV[k][1]+'px'; });
+
+let audio = null, actx = null, analyser = null, playing = false;
+let lastOnset = -9, onsetCount = 0, intervals = [], shownBpm = 0;
+let freq = null, hist = [];
+
+function loadSong(file){
+  if (audio) { audio.pause(); }
+  audio = new Audio(URL.createObjectURL(file));
+  audio.volume = $('s-vol').value/100;
+  audio.addEventListener('ended', ()=>{ playing=false; $('playbtn').textContent='Play'; });
+  $('songname').textContent = file.name;
+  $('playbtn').disabled = false;
+}
+$('songbtn').onclick = ()=> $('songfile').click();
+$('songfile').onchange = e => { if (e.target.files[0]) loadSong(e.target.files[0]); };
+$('playbtn').onclick = async ()=>{
+  if (!audio) return;
+  if (!actx){
+    actx = new (window.AudioContext||window.webkitAudioContext)();
+    const src = actx.createMediaElementSource(audio);
+    analyser = actx.createAnalyser(); analyser.fftSize = 2048;
+    src.connect(analyser); analyser.connect(actx.destination);
+    freq = new Uint8Array(analyser.frequencyBinCount);
+  }
+  if (actx.state === 'suspended') await actx.resume();
+  if (playing){ audio.pause(); playing=false; $('playbtn').textContent='Play'; }
+  else { audio.play(); playing=true; $('playbtn').textContent='Pause'; }
+};
+$('s-vol').oninput = e => { $('v-vol').textContent = e.target.value+'%'; if(audio) audio.volume = e.target.value/100; };
+
+// springs
+let hAng=0,hVel=0, hDip=0,hDipV=0, aL=0,aLv=0, aR=0,aRv=0;
+let beatClock = 0, lastFrame = performance.now()/1000, beatIdx = 0;
+const sliders = ['s-bpm','s-hb','s-hbo','s-hs','s-gl','s-ar','s-bg','s-sh'];
+sliders.forEach(id => { $(id).oninput = ()=> {
+  $('v-'+id.slice(2)).textContent = $(id).value+'%'; }); });
+$('s-bpm').oninput = ()=> { $('v-bpm').textContent = $('s-bpm').value; };
+$('resetbtn').onclick = ()=> location.reload();
+
+function smoothNoise(t, a,b,c){ return (Math.sin(t*a)+Math.sin(t*b+2.1)+Math.sin(t*c+4.2))/3; }
+
+function frame(){
+  const now = performance.now()/1000;
+  let dt = Math.min(0.05, now-lastFrame); lastFrame = now;
+  const bpm = playing && shownBpm>0 ? shownBpm : +$('s-bpm').value;
+  const I_h = +$('s-hb').value/100, I_bo = +$('s-hbo').value/100, I_sw = +$('s-hs').value/100;
+  const I_gl = +$('s-gl').value/100, I_ar = +$('s-ar').value/100, I_bg = +$('s-bg').value/100, I_sh = +$('s-sh').value/100;
+  const armDiv = +$('s-art').value;
+
+  // beat clock / detection
+  let beatFired = false;
+  if (playing && analyser){
+    analyser.getByteFrequencyData(freq);
+    let bass = 0; for (let i=2;i<=9;i++) bass += freq[i]; bass /= (8*255);
+    hist.push(bass); if (hist.length>43) hist.shift();
+    const mean = hist.reduce((a,b)=>a+b,0)/hist.length;
+    if (bass > mean*1.32 + 0.06 && bass > 0.22 && now-lastOnset > 0.22){
+      if (lastOnset > 0){ const iv = now-lastOnset; if (iv>0.25 && iv<1.2){ intervals.push(iv); if (intervals.length>10) intervals.shift();
+        const s = [...intervals].sort((a,b)=>a-b); shownBpm = Math.round(60/s[Math.floor(s.length/2)]); } }
+      lastOnset = now; onsetCount++; beatFired = true;
+      $('beatinfo').textContent = 'locked to your song' + (shownBpm ? ' ~'+shownBpm+' bpm' : '');
+    }
+  } else {
+    beatClock += dt * bpm/60;
+    if (Math.floor(beatClock) > beatIdx){ beatIdx = Math.floor(beatClock); beatFired = true; }
+    if (!playing) $('beatinfo').textContent = 'metronome — every beat hits';
+  }
+  const tSince = playing && lastOnset>0 ? now-lastOnset : (beatClock%1)/(bpm/60);
+  const Pall = Math.exp(-4.6 * Math.max(0, tSince));
+  const beatParity = onsetCount % 2;
+
+  // kicks
+  if (beatFired){
+    hVel += (beatParity ? 1 : -1) * (14 + 34*I_h);
+    hDipV += (5 + 16*I_bo);
+    const kickArm = (18 + 30*I_ar) / armDiv;
+    if (armDiv === 0.5 || (armDiv === 1 && beatParity===0) || (armDiv === 2 && beatIdx % 2 === 0)) aLv -= kickArm;
+    if (armDiv === 0.5 || (armDiv === 1 && beatParity===1) || (armDiv === 2 && beatIdx % 2 === 1)) aRv += kickArm;
+  }
+
+  // spring integration
+  const K=170, C=11;
+  hVel += (-K*hAng - C*hVel)*dt; hAng += hVel*dt;
+  hDipV += (-K*hDip - C*hDipV)*dt; hDip += hDipV*dt;
+  aLv += (-K*aL - C*aLv)*dt; aL += aLv*dt;
+  aRv += (-K*aR - C*aRv)*dt; aR += aRv*dt;
+
+  const beatPos = (playing && lastOnset>0) ? tSince : (beatClock%1);
+  const sway = I_sw*9*Math.sin(Math.PI*beatPos*0.5)*(beatParity?1:-1);
+  const bGrooveY = I_bg*7*Math.max(0,Math.sin(Math.PI*beatPos))* -1;
+  const bLean = I_bg*1.6*Math.sin(Math.PI*beatPos*0.5)*(beatParity?1:-1);
+  const shX = I_sh*7*smoothNoise(now,9.7,15.3,23.1), shY = I_sh*5*smoothNoise(now+40,11.3,17.9,26.7);
+
+  head.style.transform = `translate(${sway*0.5}px, ${hDip*0.55 + bGrooveY*0.35}px) rotate(${hAng}deg)`;
+  head.style.filter = `brightness(${1+0.4*Pall*I_gl}) saturate(${1+0.35*Pall*I_gl})`;
+  armL.style.transform = `translateY(${bGrooveY*0.8}px) rotate(${aL}deg)`;
+  armR.style.transform = `translateY(${bGrooveY*0.8}px) rotate(${aR}deg)`;
+  bodyEl.style.transform = `translateY(${bGrooveY}px) rotate(${bLean}deg)`;
+  stage.style.transform = `translate(${shX}px, ${shY}px)`;
+  halo.style.opacity = 0.35 + 0.65*Pall;
+  halo.style.transform = `translate(-50%,-50%) scale(${0.9+0.18*Pall})`;
+  $('beatdot').style.background = Pall>0.35 ? '#35c8ff' : '#22303c';
+  $('beatdot').style.boxShadow = Pall>0.35 ? '0 0 8px #35c8ff' : 'none';
+
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+function fit(){
+  const vw = Math.min(window.innerWidth-24, 760);
+  const s = Math.min(1, vw/672);
+  stage.style.transform = ''; // reset shake before measuring
+  stage.style.zoom = ''; 
+  stagebox.style.width = (664*s)+'px'; stagebox.style.height = (800*s)+'px';
+  stage.style.transform = `scale(${s})`;
+}
+window.addEventListener('resize', fit); fit();
+
+// frame export (native resolution)
+$('savebtn').onclick = ()=>{
+  const cv = document.createElement('canvas'); cv.width=664; cv.height=800;
+  const ctx = cv.getContext('2d');
+  const now = performance.now()/1000; const I_sh = +$('s-sh').value/100;
+  const shX = I_sh*7*smoothNoise(now,9.7,15.3,23.1), shY = I_sh*5*smoothNoise(now+40,11.3,17.9,26.7);
+  ctx.translate(shX, shY);
+  const draw = (el, filt)=>{
+    const m = new DOMMatrix(getComputedStyle(el).transform);
+    const ox = PIV[el.id][0], oy = PIV[el.id][1];
+    const L = parseFloat(el.style.left), T = parseFloat(el.style.top);
+    ctx.save();
+    if (filt) ctx.filter = filt;
+    ctx.translate(L+ox, T+oy);
+    ctx.rotate(Math.atan2(m.b, m.a));
+    const ty = Math.hypot(m.c, m.d); // includes translate? approximate: draw with rotation only
+    ctx.drawImage(el, -ox, -oy);
+    ctx.restore();
+  };
+  draw(bodyEl); draw(armL); draw(armR); draw(head, head.style.filter);
+  cv.toBlob(b=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='headbop-frame.png'; a.click(); });
+};
+</script>
+</body>
+</html>
