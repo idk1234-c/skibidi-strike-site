@@ -5,50 +5,113 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>TTVM Headbop Lab — Titán Radioman</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { background:#101116; color:#e8eaf0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; min-height:100%; }
-  .wrap { max-width:760px; margin:0 auto; padding:14px 12px 40px; }
-  h1 { font-size:22px; letter-spacing:.5px; }
-  .sub { color:#8b93a7; font-size:13px; margin-top:3px; }
-  .stagewrap { display:flex; justify-content:center; margin:10px 0 6px; }
-  #stagebox { position:relative; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  :root { --acc:#35c8ff; --acc2:#ff8a3c; --bg0:#07080c; --bg1:#0d0f16; --card:rgba(22,25,34,.72); --line:rgba(120,160,210,.14); --txt:#e9edf6; --dim:#8d97ad; }
+  html,body { background:var(--bg0); color:var(--txt); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; min-height:100%; }
+  body { background:
+    radial-gradient(1200px 600px at 50% -10%, rgba(53,200,255,.07), transparent 60%),
+    radial-gradient(900px 500px at 85% 110%, rgba(255,138,60,.05), transparent 60%),
+    linear-gradient(180deg,#0a0c12 0%,#07080c 100%);
+    background-attachment:fixed; }
+  .wrap { max-width:780px; margin:0 auto; padding:20px 14px 46px; }
+  header { text-align:center; margin-bottom:6px; }
+  .eyebrow { display:inline-block; font-size:10.5px; letter-spacing:2.5px; color:var(--acc); text-transform:uppercase; opacity:.85; margin-bottom:6px; }
+  h1 { font-size:30px; font-weight:800; letter-spacing:.5px; line-height:1.05;
+       background:linear-gradient(180deg,#ffffff 0%,#9fd9ff 90%); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+       filter:drop-shadow(0 0 22px rgba(53,200,255,.25)); }
+  .sub { color:var(--dim); font-size:13.5px; margin-top:7px; }
+  .badges { display:flex; gap:8px; justify-content:center; margin-top:10px; flex-wrap:wrap; }
+  .badge { font-size:10.5px; letter-spacing:1px; text-transform:uppercase; color:#9fb8cf; border:1px solid var(--line); background:rgba(255,255,255,.03); border-radius:999px; padding:4px 10px; }
+
+  .stagewrap { display:flex; justify-content:center; margin:16px 0 8px; }
+  #stagebox { position:relative; border-radius:18px; overflow:hidden;
+    box-shadow:0 24px 70px rgba(0,0,0,.6), 0 0 0 1px var(--line), 0 0 44px rgba(53,200,255,.08); }
+  #backdrop { position:absolute; left:0; top:0; width:664px; height:800px; object-fit:cover; filter:brightness(.62) saturate(1.05); }
+  #tint { position:absolute; left:0; top:0; width:664px; height:800px;
+    background:linear-gradient(180deg, rgba(7,8,12,.25) 0%, rgba(7,8,12,.05) 38%, rgba(7,8,12,.62) 88%);
+    pointer-events:none; }
+  #vignette { position:absolute; left:0; top:0; width:664px; height:800px; pointer-events:none;
+    background:radial-gradient(120% 90% at 50% 42%, transparent 55%, rgba(4,5,8,.55) 100%); }
   #stage { position:relative; width:664px; height:800px; transform-origin:top left; }
-  #stage img { position:absolute; image-rendering:auto; will-change:transform; pointer-events:none; user-select:none; -webkit-user-select:none; }
-  #halo { position:absolute; left:50%; top:38%; width:520px; height:520px; transform:translate(-50%,-50%);
-          background:radial-gradient(circle, rgba(60,170,255,.16) 0%, rgba(60,170,255,.05) 45%, transparent 70%);
-          border-radius:50%; pointer-events:none; }
-  .panel { background:#17181d; border:1px solid #262832; border-radius:14px; padding:14px; margin-top:12px; }
-  .panel h2 { font-size:14px; color:#9fd7ff; text-transform:uppercase; letter-spacing:1px; margin-bottom:10px; }
-  .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px 18px; }
-  @media (max-width:520px){ .grid { grid-template-columns:1fr; } }
-  .ctl label { display:flex; justify-content:space-between; font-size:12.5px; color:#aab2c5; margin-bottom:4px; }
-  .ctl label b { color:#e8eaf0; font-weight:600; }
-  input[type=range]{ width:100%; height:26px; accent-color:#35c8ff; background:transparent; }
-  select { background:#101116; color:#e8eaf0; border:1px solid #262832; border-radius:8px; padding:6px 8px; width:100%; font-size:13px; }
-  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
-  .btn { background:#1e2a36; color:#cfeaff; border:1px solid #2c4258; border-radius:10px; padding:9px 14px; font-size:14px; cursor:pointer; }
-  .btn:active { background:#27394b; }
-  .btn.primary { background:#123c55; border-color:#1f6d9c; }
-  #songname { font-size:12.5px; color:#8b93a7; margin-top:6px; word-break:break-all; }
-  #beatdot { display:inline-block; width:10px; height:10px; border-radius:50%; background:#233; margin-right:6px; vertical-align:middle; transition:none; }
-  .credit { text-align:center; color:#5d6474; font-size:11.5px; margin-top:18px; line-height:1.5; }
+  #pusher { position:absolute; left:0; top:0; width:664px; height:800px; transform-origin:50% 78%; will-change:transform; }
+  #pusher img { position:absolute; will-change:transform,filter; pointer-events:none; user-select:none; -webkit-user-select:none; }
+  #halo { position:absolute; left:50%; top:38%; width:560px; height:560px; transform:translate(-50%,-50%);
+    background:radial-gradient(circle, rgba(60,170,255,.20) 0%, rgba(60,170,255,.06) 45%, transparent 70%); border-radius:50%; pointer-events:none; }
+  #floorglow { position:absolute; left:50%; bottom:8px; width:430px; height:120px; transform:translateX(-50%);
+    background:radial-gradient(ellipse at center, rgba(53,200,255,.28) 0%, rgba(53,200,255,.08) 45%, transparent 72%); border-radius:50%; pointer-events:none; filter:blur(2px); }
+  #eq { position:absolute; left:0; bottom:0; width:664px; height:150px; pointer-events:none; opacity:.5; }
+
+  .panel { background:var(--card); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    border:1px solid var(--line); border-radius:16px; padding:16px 16px 14px; margin-top:14px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35); }
+  .panel h2 { font-size:12.5px; color:#9fd7ff; text-transform:uppercase; letter-spacing:1.6px; margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+  .panel h2::before { content:''; width:16px; height:2px; border-radius:2px; background:linear-gradient(90deg,var(--acc),transparent); }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px 20px; }
+  @media (max-width:560px){ .grid { grid-template-columns:1fr; } }
+  .ctl label { display:flex; justify-content:space-between; font-size:12.5px; color:#aab2c5; margin-bottom:2px; }
+  .ctl label b { color:var(--txt); font-weight:600; font-variant-numeric:tabular-nums; }
+  input[type=range]{ -webkit-appearance:none; appearance:none; width:100%; height:22px; background:transparent; cursor:pointer; }
+  input[type=range]::-webkit-slider-runnable-track { height:4px; border-radius:4px; background:linear-gradient(90deg, rgba(53,200,255,.75), rgba(53,200,255,.12)); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:16px; height:16px; margin-top:-6px; border-radius:50%;
+    background:#dff4ff; border:2px solid var(--acc); box-shadow:0 0 10px rgba(53,200,255,.65); }
+  input[type=range]::-moz-range-track { height:4px; border-radius:4px; background:rgba(53,200,255,.35); }
+  input[type=range]::-moz-range-thumb { width:14px; height:14px; border-radius:50%; background:#dff4ff; border:2px solid var(--acc); }
+  select { background:rgba(12,14,20,.9); color:var(--txt); border:1px solid var(--line); border-radius:10px; padding:8px 10px; width:100%; font-size:13px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  .btn { background:rgba(255,255,255,.05); color:#cfeaff; border:1px solid var(--line); border-radius:11px; padding:10px 15px; font-size:14px; cursor:pointer; transition:background .15s, border-color .15s; }
+  .btn:hover { background:rgba(255,255,255,.09); }
+  .btn:active { background:rgba(53,200,255,.18); }
+  .btn.primary { background:linear-gradient(180deg, rgba(53,200,255,.22), rgba(53,200,255,.10)); border-color:rgba(53,200,255,.45); color:#eaffff; }
+  .btn.on { border-color:var(--acc); box-shadow:0 0 12px rgba(53,200,255,.35) inset; }
+  #songname { font-size:12.5px; color:var(--dim); margin-top:8px; word-break:break-all; }
+  #beatdot { display:inline-block; width:10px; height:10px; border-radius:50%; background:#233; margin-right:7px; vertical-align:middle; }
+  .hint { font-size:12.5px; color:var(--dim); margin-top:8px; }
+
+  .scenes { display:flex; gap:10px; flex-wrap:wrap; }
+  .chip { width:86px; border-radius:12px; overflow:hidden; border:1px solid var(--line); cursor:pointer; background:#0b0d13; padding:0; transition:border-color .15s, box-shadow .15s; }
+  .chip img { display:block; width:100%; height:58px; object-fit:cover; filter:brightness(.85); }
+  .chip span { display:block; font-size:10px; letter-spacing:1.2px; text-transform:uppercase; color:#93a3b8; text-align:center; padding:5px 0 6px; }
+  .chip.on { border-color:var(--acc); box-shadow:0 0 14px rgba(53,200,255,.35); }
+  .chip.on span { color:var(--acc); }
+  .credit { text-align:center; color:#5d6474; font-size:11.5px; margin-top:22px; line-height:1.6; }
   a { color:#5d8db3; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>TTVM Headbop Lab</h1>
-  <div class="sub">Titán Radioman — load a phonk, set the sliders, he bops to the beat.</div>
+  <header>
+    <div class="eyebrow">TTVM Studios</div>
+    <h1>HEADBOP LAB</h1>
+    <div class="sub">Titán Radioman bops to your phonk. Load a track, set the sliders, pick a scene.</div>
+    <div class="badges"><span class="badge">Runs in your browser</span><span class="badge">Nothing uploads</span><span class="badge">Free</span></div>
+  </header>
 
   <div class="stagewrap"><div id="stagebox">
-    <div id="stage">
+    <img id="backdrop" alt="" style="display:none">
+    <div id="tint"></div>
+    <div id="stage"><div id="pusher">
       <div id="halo"></div>
+      <div id="floorglow"></div>
       <img id="body" src="body.png" style="left:0px;top:0px;width:664px;">
       <img id="armL" src="armL.png" style="left:40px;top:148px;width:112px;">
       <img id="armR" src="armR.png" style="left:326px;top:148px;width:336px;">
       <img id="head" src="head.png" style="left:126px;top:0px;width:228px;">
-    </div>
+      <canvas id="eq" width="664" height="150"></canvas>
+    </div></div>
+    <div id="vignette"></div>
   </div></div>
+
+  <div class="panel">
+    <h2>Scenes</h2>
+    <div class="scenes">
+      <button class="chip on" data-scene=""><span>Void</span></button>
+      <button class="chip" data-scene="scene1.jpg"><img src="scene1.jpg" alt="Storm"><span>Storm</span></button>
+      <button class="chip" data-scene="scene2.jpg"><img src="scene2.jpg" alt="Inferno"><span>Inferno</span></button>
+      <button class="chip" data-scene="scene3.jpg"><img src="scene3.jpg" alt="Fallen"><span>Fallen</span></button>
+      <button class="chip" data-scene="scene4.jpg"><img src="scene4.jpg" alt="Charge"><span>Charge</span></button>
+      <button class="chip" data-scene="scene5.jpg"><img src="scene5.jpg" alt="Night"><span>Night</span></button>
+    </div>
+  </div>
 
   <div class="panel">
     <h2>Beat</h2>
@@ -60,19 +123,19 @@
       <input type="file" id="songfile" accept="audio/*" style="display:none">
     </div>
     <div id="songname">no song loaded — metronome mode at the BPM below</div>
-    <div class="grid" style="margin-top:10px">
+    <div class="grid" style="margin-top:12px">
       <div class="ctl"><label>BPM <b id="v-bpm">128</b></label><input type="range" id="s-bpm" min="60" max="200" value="128"></div>
       <div class="ctl"><label>Volume <b id="v-vol">80%</b></label><input type="range" id="s-vol" min="0" max="100" value="80"></div>
     </div>
-    <div style="font-size:12.5px;color:#8b93a7;margin-top:8px"><span id="beatdot"></span><span id="beatinfo">metronome — every beat hits</span></div>
+    <div class="hint"><span id="beatdot"></span><span id="beatinfo">metronome — every beat hits</span></div>
   </div>
 
   <div class="panel">
     <h2>Head</h2>
     <div class="grid">
-      <div class="ctl"><label>Bop tilt <b id="v-hb">45%</b></label><input type="range" id="s-hb" min="0" max="100" value="65"></div>
+      <div class="ctl"><label>Bop tilt <b id="v-hb">65%</b></label><input type="range" id="s-hb" min="0" max="100" value="65"></div>
       <div class="ctl"><label>Bounce <b id="v-hbo">40%</b></label><input type="range" id="s-hbo" min="0" max="100" value="40"></div>
-      <div class="ctl"><label>Sway <b id="v-hs">30%</b></label><input type="range" id="s-hs" min="0" max="100" value="45"></div>
+      <div class="ctl"><label>Sway <b id="v-hs">45%</b></label><input type="range" id="s-hs" min="0" max="100" value="45"></div>
       <div class="ctl"><label>Screen glow pulse <b id="v-gl">50%</b></label><input type="range" id="s-gl" min="0" max="100" value="50"></div>
     </div>
   </div>
@@ -82,24 +145,37 @@
     <div class="grid">
       <div class="ctl"><label>Arm swing <b id="v-ar">50%</b></label><input type="range" id="s-ar" min="0" max="100" value="50"></div>
       <div class="ctl"><label>Arm timing</label><select id="s-art"><option value="1">every beat (alternate)</option><option value="2">every 2nd beat</option><option value="0.5">double time</option></select></div>
-      <div class="ctl"><label>Body groove <b id="v-bg">40%</b></label><input type="range" id="s-bg" min="0" max="100" value="50"></div>
+      <div class="ctl"><label>Body groove <b id="v-bg">50%</b></label><input type="range" id="s-bg" min="0" max="100" value="50"></div>
       <div class="ctl"><label>Shake <b id="v-sh">10%</b></label><input type="range" id="s-sh" min="0" max="100" value="10"></div>
     </div>
     <div class="row"><button class="btn" id="resetbtn">Reset all sliders</button></div>
   </div>
 
-  <div class="credit">Character: Titán Radioman by Count!Dow &nbsp;•&nbsp; Sound: "No signal" (bass boosted + slowed) by @oliwal214 on TikTok &nbsp;•&nbsp; built for TTVM Studios &nbsp;•&nbsp; everything runs in your browser, nothing is uploaded</div>
+  <div class="credit">Character: Titán Radioman by Count!Dow &nbsp;•&nbsp; Sound: "No signal" (bass boosted + slowed) by @oliwal214 on TikTok &nbsp;•&nbsp; Scene art by @.bbm49 &nbsp;•&nbsp; built for TTVM Studios<br>everything runs in your browser, nothing is uploaded</div>
 </div>
 
 <script>
 const $ = id => document.getElementById(id);
-const stage = $('stage'), stagebox = $('stagebox');
-const bodyEl = $('body'), armL = $('armL'), armR = $('armR'), head = $('head'), halo = $('halo');
+const stage = $('stage'), stagebox = $('stagebox'), pusher = $('pusher');
+const bodyEl = $('body'), armL = $('armL'), armR = $('armR'), head = $('head'), halo = $('halo'), floorglow = $('floorglow');
+const eqCv = $('eq'), eqCtx = eqCv.getContext('2d');
+const backdrop = $('backdrop');
 const PIV = { head:[114,150], armL:[78,110], armR:[66,72], body:[332,756] };
 ['head','armL','armR','body'].forEach(k => { const el = $(k); el.style.transformOrigin = PIV[k][0]+'px '+PIV[k][1]+'px'; });
 
+// scenes
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.onclick = () => {
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+    chip.classList.add('on');
+    const src = chip.dataset.scene;
+    if (src){ backdrop.src = src; backdrop.style.display = 'block'; }
+    else { backdrop.style.display = 'none'; backdrop.removeAttribute('src'); }
+  };
+});
+
 let audio = null, actx = null, analyser = null, playing = false;
-let lastOnset = -9, onsetCount = 0, intervals = [], shownBpm = 0;
+let lastOnset = -9, onsetCount = 0, intervals = [], shownBpm = 0, nextBeatAt = -1, antiFired = -1;
 let freq = null, hist = [];
 
 function loadSong(file, src, label){
@@ -109,8 +185,9 @@ function loadSong(file, src, label){
   audio.addEventListener('ended', ()=>{ playing=false; $('playbtn').textContent='Play'; });
   $('songname').textContent = label;
   $('playbtn').disabled = false;
+  intervals = []; shownBpm = 0; nextBeatAt = -1; antiFired = -1;
 }
-$('songbtn').onclick = ()=> $('songfile').click();
+$('songbtn').onclick = () => $('songfile').click();
 $('songfile').onchange = e => { if (e.target.files[0]) loadSong(e.target.files[0]); };
 $('builtinbtn').onclick = () => loadSong(null, 'phonk.m4a', 'No signal (bass boosted + slowed) \u2014 built-in');
 $('playbtn').onclick = async ()=>{
@@ -133,25 +210,34 @@ $('playbtn').onclick = async ()=>{
 $('s-vol').oninput = e => { $('v-vol').textContent = e.target.value+'%'; if(audio) audio.volume = e.target.value/100; };
 
 // springs
-let hAng=0,hVel=0, hDip=0,hDipV=0, aL=0,aLv=0, aR=0,aRv=0;
+let hAng=0,hVel=0, hDip=0,hDipV=0, aL=0,aLv=0, aR=0,aRv=0, bLean=0,bLeanV=0;
 let beatClock = 0, lastFrame = performance.now()/1000, beatIdx = 0;
-const sliders = ['s-bpm','s-hb','s-hbo','s-hs','s-gl','s-ar','s-bg','s-sh'];
-sliders.forEach(id => { $(id).oninput = ()=> {
-  $('v-'+id.slice(2)).textContent = $(id).value+'%'; }; });
-$('s-bpm').oninput = ()=> { $('v-bpm').textContent = $('s-bpm').value; };
+const sliders = ['s-hb','s-hbo','s-hs','s-gl','s-ar','s-bg','s-sh'];
+sliders.forEach(id => { $(id).oninput = ()=> { $('v-'+id.slice(2)).textContent = $(id).value+'%'; }; });
+$('s-bpm').oninput = () => { $('v-bpm').textContent = $('s-bpm').value; };
 $('resetbtn').onclick = ()=> location.reload();
 
 function smoothNoise(t, a,b,c){ return (Math.sin(t*a)+Math.sin(t*b+2.1)+Math.sin(t*c+4.2))/3; }
+
+function kick(strength){
+  const I_h = +$('s-hb').value/100, I_bo = +$('s-hbo').value/100;
+  const I_ar = +$('s-ar').value/100, armDiv = +$('s-art').value;
+  const I_bg = +$('s-bg').value/100;
+  const beatParity = onsetCount % 2;
+  hVel += (beatParity ? 1 : -1) * (14 + 34*I_h) * strength;
+  hDipV += (5 + 16*I_bo) * strength;
+  const kickArm = (18 + 30*I_ar) / armDiv * strength;
+  if (armDiv === 0.5 || (armDiv === 1 && beatParity===0) || (armDiv === 2 && beatIdx % 2 === 0)) aLv -= kickArm;
+  if (armDiv === 0.5 || (armDiv === 1 && beatParity===1) || (armDiv === 2 && beatIdx % 2 === 1)) aRv += kickArm;
+  bLeanV += (beatParity ? -1 : 1) * (2 + 5*I_bg) * strength;
+}
 
 function frame(){
   const now = performance.now()/1000;
   let dt = Math.min(0.05, now-lastFrame); lastFrame = now;
   const bpm = playing && shownBpm>0 ? shownBpm : +$('s-bpm').value;
-  const I_h = +$('s-hb').value/100, I_bo = +$('s-hbo').value/100, I_sw = +$('s-hs').value/100;
-  const I_gl = +$('s-gl').value/100, I_ar = +$('s-ar').value/100, I_bg = +$('s-bg').value/100, I_sh = +$('s-sh').value/100;
-  const armDiv = +$('s-art').value;
+  const I_gl = +$('s-gl').value/100, I_sw = +$('s-hs').value/100, I_bg = +$('s-bg').value/100, I_sh = +$('s-sh').value/100;
 
-  // beat clock / detection
   let beatFired = false;
   if (playing && analyser){
     analyser.getByteFrequencyData(freq);
@@ -160,61 +246,82 @@ function frame(){
     const mean = hist.reduce((a,b)=>a+b,0)/hist.length;
     if (bass > mean*1.32 + 0.06 && bass > 0.22 && now-lastOnset > 0.22){
       if (lastOnset > 0){ const iv = now-lastOnset; if (iv>0.25 && iv<1.2){ intervals.push(iv); if (intervals.length>10) intervals.shift();
-        const s = [...intervals].sort((a,b)=>a-b); shownBpm = Math.round(60/s[Math.floor(s.length/2)]); } }
+        const s = [...intervals].sort((a,b)=>a-b); shownBpm = Math.round(60/s[Math.floor(s.length/2)]); nextBeatAt = lastOnset + s[Math.floor(s.length/2)]; } }
       lastOnset = now; onsetCount++; beatFired = true;
       $('beatinfo').textContent = 'locked to your song' + (shownBpm ? ' ~'+shownBpm+' bpm' : '');
     }
+    // anticipation wind-up just before the predicted next beat
+    if (nextBeatAt > 0 && antiFired !== onsetCount+1 && now > nextBeatAt - 0.09 && now < nextBeatAt){
+      antiFired = onsetCount+1;
+      hVel += ((onsetCount+1) % 2 ? -1 : 1) * (4 + 8*I_h);
+      hDipV -= (2 + 5*I_bo);
+    }
   } else {
     beatClock += dt * bpm/60;
-    if (Math.floor(beatClock) > beatIdx){ beatIdx = Math.floor(beatClock); beatFired = true; }
+    const phase = beatClock % 1;
+    if (Math.floor(beatClock) > beatIdx){ beatIdx = Math.floor(beatClock); beatFired = true; antiFired = beatIdx; }
     if (!playing) $('beatinfo').textContent = 'metronome — every beat hits';
+    // anticipation in metronome mode: phase just under 1
+    if (antiFired !== beatIdx && phase > 0.88){ antiFired = beatIdx; hVel += (4 + 8*(+$('s-hb').value/100)); hDipV -= (2 + 5*(+$('s-hbo').value/100)); }
   }
   const tSince = playing && lastOnset>0 ? now-lastOnset : (beatClock%1)/(bpm/60);
   const Pall = Math.exp(-4.6 * Math.max(0, tSince));
   const beatParity = onsetCount % 2;
 
-  // kicks
-  if (beatFired){
-    hVel += (beatParity ? 1 : -1) * (14 + 34*I_h);
-    hDipV += (5 + 16*I_bo);
-    const kickArm = (18 + 30*I_ar) / armDiv;
-    if (armDiv === 0.5 || (armDiv === 1 && beatParity===0) || (armDiv === 2 && beatIdx % 2 === 0)) aLv -= kickArm;
-    if (armDiv === 0.5 || (armDiv === 1 && beatParity===1) || (armDiv === 2 && beatIdx % 2 === 1)) aRv += kickArm;
-  }
+  if (beatFired) kick(1);
 
-  // spring integration
-  const K=170, C=11;
-  hVel += (-K*hAng - C*hVel)*dt; hAng += hVel*dt;
-  hDipV += (-K*hDip - C*hDipV)*dt; hDip += hDipV*dt;
-  aLv += (-K*aL - C*aLv)*dt; aL += aLv*dt;
-  aRv += (-K*aR - C*aRv)*dt; aR += aRv*dt;
+  // asymmetric springs: snappy hit, smooth settle
+  const K=170, C=11, Cextra=9;
+  const damp = v => v>0 ? C+Cextra*0.35 : C+Cextra; // extra resistance coming back
+  hVel += (-K*hAng - damp(hVel)*hVel)*dt; hAng += hVel*dt;
+  hDipV += (-K*hDip - damp(hDipV)*hDipV)*dt; hDip += hDipV*dt;
+  aLv += (-K*aL - damp(aLv)*aLv)*dt; aL += aLv*dt;
+  aRv += (-K*aR - damp(aRv)*aRv)*dt; aR += aRv*dt;
+  bLeanV += (-120*bLean - 14*bLeanV)*dt; bLean += bLeanV*dt;
 
   const beatPos = (playing && lastOnset>0) ? tSince : (beatClock%1);
   const sway = I_sw*9*Math.sin(Math.PI*beatPos*0.5)*(beatParity?1:-1);
   const bGrooveY = I_bg*7*Math.max(0,Math.sin(Math.PI*beatPos))* -1;
-  const bLean = I_bg*1.6*Math.sin(Math.PI*beatPos*0.5)*(beatParity?1:-1);
   const shX = I_sh*7*smoothNoise(now,9.7,15.3,23.1), shY = I_sh*5*smoothNoise(now+40,11.3,17.9,26.7);
 
-  head.style.transform = `translate(${sway*0.5}px, ${hDip*0.55 + bGrooveY*0.35}px) rotate(${hAng}deg)`;
+  // squash & stretch on impact
+  const sv = Math.max(-1, Math.min(1, hDipV/60));
+  const sqx = 1 + 0.035*Math.abs(sv)*(sv<0?1:0.4), sqy = 1/sqx;
+
+  const roll = 2.2*Math.sin(Math.PI*beatPos)*(beatParity?1:-1);
+  head.style.transform = `translate(${sway*0.5}px, ${hDip*0.55 + bGrooveY*0.35}px) rotate(${hAng + roll}deg) scale(${sqx}, ${sqy})`;
   head.style.filter = `brightness(${1+0.4*Pall*I_gl}) saturate(${1+0.35*Pall*I_gl})`;
   armL.style.transform = `translateY(${bGrooveY*0.8}px) rotate(${aL}deg)`;
   armR.style.transform = `translateY(${bGrooveY*0.8}px) rotate(${aR}deg)`;
-  bodyEl.style.transform = `translateY(${bGrooveY}px) rotate(${bLean}deg)`;
-  stage.style.transform = `translate(${shX}px, ${shY}px)`;
+  bodyEl.style.transform = `translateY(${bGrooveY}px) rotate(${bLean}deg) translateX(${-I_bg*3*Math.sin(Math.PI*beatPos*0.5)*(beatParity?1:-1)}px)`;
+  pusher.style.transform = `translate(${shX}px, ${shY}px) scale(${1 + 0.012*Pall*I_bg})`;
   halo.style.opacity = 0.35 + 0.65*Pall;
   halo.style.transform = `translate(-50%,-50%) scale(${0.9+0.18*Pall})`;
+  floorglow.style.opacity = 0.25 + 0.75*Pall*(0.4+0.6*I_bg);
+  floorglow.style.transform = `translateX(-50%) scale(${0.92+0.2*Pall})`;
   $('beatdot').style.background = Pall>0.35 ? '#35c8ff' : '#22303c';
   $('beatdot').style.boxShadow = Pall>0.35 ? '0 0 8px #35c8ff' : 'none';
+
+  // eq bars
+  eqCtx.clearRect(0,0,664,150);
+  const N = 42, bw = 664/N;
+  for (let i=0;i<N;i++){
+    let hgt;
+    if (playing && freq){ hgt = (freq[2+i*3]/255) * 120 * (0.5 + 0.5*Pall); }
+    else { hgt = (18 + 34*Pall) * (0.4 + 0.6*Math.abs(Math.sin(i*0.9 + now*2))); }
+    const g = eqCtx.createLinearGradient(0,150,0,150-hgt);
+    g.addColorStop(0,'rgba(53,200,255,.55)'); g.addColorStop(1,'rgba(53,200,255,0)');
+    eqCtx.fillStyle = g;
+    eqCtx.fillRect(i*bw+2, 150-hgt, bw-4, hgt);
+  }
 
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
 function fit(){
-  const vw = Math.min(window.innerWidth-24, 760);
-  const s = Math.min(1, vw/672);
-  stage.style.transform = ''; // reset shake before measuring
-  stage.style.zoom = ''; 
+  const vw = Math.min(window.innerWidth-28, 780);
+  const s = Math.min(1, vw/664);
   stagebox.style.width = (664*s)+'px'; stagebox.style.height = (800*s)+'px';
   stage.style.transform = `scale(${s})`;
 }
@@ -224,6 +331,17 @@ window.addEventListener('resize', fit); fit();
 $('savebtn').onclick = ()=>{
   const cv = document.createElement('canvas'); cv.width=664; cv.height=800;
   const ctx = cv.getContext('2d');
+  if (backdrop.style.display !== 'none' && backdrop.src){
+    const iw = backdrop.naturalWidth, ih = backdrop.naturalHeight;
+    if (iw && ih){
+      const sc = Math.max(664/iw, 800/ih);
+      const dw = iw*sc, dh = ih*sc;
+      ctx.globalAlpha = 0.85;
+      ctx.drawImage(backdrop, (664-dw)/2, (800-dh)/2, dw, dh);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = 'rgba(7,8,12,0.45)'; ctx.fillRect(0,0,664,800);
+    }
+  }
   const now = performance.now()/1000; const I_sh = +$('s-sh').value/100;
   const shX = I_sh*7*smoothNoise(now,9.7,15.3,23.1), shY = I_sh*5*smoothNoise(now+40,11.3,17.9,26.7);
   ctx.translate(shX, shY);
@@ -235,7 +353,6 @@ $('savebtn').onclick = ()=>{
     if (filt) ctx.filter = filt;
     ctx.translate(L+ox, T+oy);
     ctx.rotate(Math.atan2(m.b, m.a));
-    const ty = Math.hypot(m.c, m.d); // includes translate? approximate: draw with rotation only
     ctx.drawImage(el, -ox, -oy);
     ctx.restore();
   };
