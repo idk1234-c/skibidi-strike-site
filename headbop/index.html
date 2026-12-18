@@ -90,6 +90,7 @@
     <img id="backdrop" alt="" style="display:none">
     <div id="tint"></div>
     <div id="stage"><div id="pusher">
+      <img id="bigchar" alt="" style="display:none;position:absolute;left:0;top:0;width:664px;height:800px;object-fit:cover;">
       <div id="halo"></div>
       <div id="floorglow"></div>
       <img id="body" src="body.png" style="left:0px;top:0px;width:664px;">
@@ -100,6 +101,18 @@
     </div></div>
     <div id="vignette"></div>
   </div></div>
+
+  <div class="panel">
+    <h2>Characters</h2>
+    <div class="scenes">
+      <button class="chip char-chip on" data-char="rig"><img src="head.png" alt="Radioman"><span>Radioman</span></button>
+      <button class="chip char-chip" data-char="scene1.jpg"><img src="scene1.jpg" alt="Storm"><span>Storm</span></button>
+      <button class="chip char-chip" data-char="scene2.jpg"><img src="scene2.jpg" alt="Inferno"><span>Inferno</span></button>
+      <button class="chip char-chip" data-char="scene3.jpg"><img src="scene3.jpg" alt="Fallen"><span>Fallen</span></button>
+      <button class="chip char-chip" data-char="scene4.jpg"><img src="scene4.jpg" alt="Charge"><span>Charge</span></button>
+      <button class="chip char-chip" data-char="scene5.jpg"><img src="scene5.jpg" alt="Night"><span>Night</span></button>
+    </div>
+  </div>
 
   <div class="panel">
     <h2>Scenes</h2>
@@ -164,13 +177,29 @@ const PIV = { head:[114,150], armL:[78,110], armR:[66,72], body:[332,756] };
 ['head','armL','armR','body'].forEach(k => { const el = $(k); el.style.transformOrigin = PIV[k][0]+'px '+PIV[k][1]+'px'; });
 
 // scenes
+const bigchar = $('bigchar');
+let curChar = 'rig';
+function selectChar(id, chip){
+  document.querySelectorAll('.char-chip').forEach(c => c.classList.remove('on'));
+  if (chip) chip.classList.add('on');
+  curChar = id;
+  if (id === 'rig'){ bigchar.style.display='none'; bigchar.removeAttribute('src'); }
+  else { bigchar.src = id; bigchar.style.display='block'; backdrop.style.display='none'; backdrop.removeAttribute('src'); document.querySelectorAll('.chip').forEach(c => c.classList.remove('on')); }
+}
 document.querySelectorAll('.chip').forEach(chip => {
   chip.onclick = () => {
+    selectChar('rig', document.querySelector('.char-chip[data-char="rig"]'));
     document.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
     chip.classList.add('on');
     const src = chip.dataset.scene;
     if (src){ backdrop.src = src; backdrop.style.display = 'block'; }
     else { backdrop.style.display = 'none'; backdrop.removeAttribute('src'); }
+  };
+});
+document.querySelectorAll('.char-chip').forEach(chip => {
+  chip.onclick = () => {
+    selectChar(chip.dataset.char, chip);
+    if (chip.dataset.char !== 'rig'){ document.querySelectorAll('.chip').forEach(c => c.classList.remove('on')); }
   };
 });
 
@@ -295,6 +324,10 @@ function frame(){
   armR.style.transform = `translateY(${bGrooveY*0.8}px) rotate(${aR}deg)`;
   bodyEl.style.transform = `translateY(${bGrooveY}px) rotate(${bLean}deg) translateX(${-I_bg*3*Math.sin(Math.PI*beatPos*0.5)*(beatParity?1:-1)}px)`;
   pusher.style.transform = `translate(${shX}px, ${shY}px) scale(${1 + 0.012*Pall*I_bg})`;
+  if (curChar !== 'rig'){
+    bigchar.style.transform = `translate(${sway*0.4}px, ${hDip*0.5 + bGrooveY*0.8}px) rotate(${hAng*0.55 + roll*0.6}deg) scale(${1.03+0.03*Pall})`;
+    bigchar.style.filter = `brightness(${1+0.25*Pall*I_gl}) saturate(${1+0.3*Pall*I_gl})`;
+  } else { bigchar.style.transform=''; bigchar.style.filter=''; }
   halo.style.opacity = 0.35 + 0.65*Pall;
   halo.style.transform = `translate(-50%,-50%) scale(${0.9+0.18*Pall})`;
   floorglow.style.opacity = 0.25 + 0.75*Pall*(0.4+0.6*I_bg);
@@ -356,7 +389,16 @@ $('savebtn').onclick = ()=>{
     ctx.drawImage(el, -ox, -oy);
     ctx.restore();
   };
-  draw(bodyEl); draw(armL); draw(armR); draw(head, head.style.filter);
+  if (curChar !== 'rig' && bigchar.src){
+    const iw = bigchar.naturalWidth, ih = bigchar.naturalHeight;
+    if (iw && ih){
+      const sc = Math.max(664/iw, 800/ih);
+      ctx.save();
+      ctx.filter = bigchar.style.filter || 'none';
+      ctx.drawImage(bigchar, (664-iw*sc)/2, (800-ih*sc)/2, iw*sc, ih*sc);
+      ctx.restore();
+    }
+  } else { draw(bodyEl); draw(armL); draw(armR); draw(head, head.style.filter); }
   cv.toBlob(b=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='headbop-frame.png'; a.click(); });
 };
 </script>
